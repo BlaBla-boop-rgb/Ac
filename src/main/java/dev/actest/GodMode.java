@@ -30,20 +30,12 @@ public final class GodMode implements ClientModInitializer {
     static void flip() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        if (mc.getSingleplayerServer() == null) {
-            enabled = false;
-            say(mc, "Unsterblich geht nur im Einzelspieler. Auf Servern berechnet der Server den Schaden.");
-            return;
-        }
         enabled = !enabled;
         apply(mc, enabled);
     }
 
     private static void tick(Minecraft mc) {
-        if (mc.player == null || mc.getSingleplayerServer() == null) {
-            enabled = false; // Welt verlassen: wie alle Module wieder aus
-            return;
-        }
+        if (mc.player == null) return;
         // Nach Tod oder Spielmoduswechsel setzt Minecraft den Schutz zurueck.
         if (enabled && ++ticks >= CHECK_TICKS) {
             ticks = 0;
@@ -53,6 +45,7 @@ public final class GodMode implements ClientModInitializer {
 
     private static void apply(Minecraft mc, boolean on) {
         IntegratedServer server = mc.getSingleplayerServer();
+        if (server == null || mc.player == null) return;
         UUID id = mc.player.getUUID();
         server.execute(() -> {
             try {
