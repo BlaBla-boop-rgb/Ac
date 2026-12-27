@@ -1,0 +1,24 @@
+name: build
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Repository holen
+        uses: actions/checkout@v6
+      - name: Java 25 einrichten
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: Mod bauen
+        run: |
+          chmod +x ./gradlew
+          ./gradlew build
+      - name: Jar hochladen
+        uses: actions/upload-artifact@v7
+        with:
+          name: Test-Mod
+          path: build/libs/*.jar
+          if-no-files-found: error
